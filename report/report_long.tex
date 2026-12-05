@@ -1,0 +1,430 @@
+\documentclass[12pt,english]{article}
+\usepackage[english]{babel}
+\usepackage[a4paper, margin=1.97cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{subcaption}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+]{hyperref}
+\usepackage{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric, sorting=none]{biblatex}
+
+\graphicspath{{./images/}}
+\addbibresource{bibliography.bib}
+
+\DeclareFieldFormat{postnote}{\textcolor{blue}{\mkpageprefix[pagination]{#1}}}
+\DeclareFieldFormat{multipostnote}{\textcolor{blue}
+{\mkpageprefix[pagination]{#1}}}
+\DeclareFieldFormat{cite}{\hyperref{\mkbibbrackets{#1}}}
+
+
+\crefformat{equation}{#2(#1)#3}
+\crefformat{appendix}{#2(#1)#3}
+\crefname{table}{tab.}{tab.}
+\crefformat{figure}{#2\textcolor{blue}{(fig.#1)}#3}
+\Crefformat{figure}{#2\textcolor{blue}{(Fig.#1)}#3}
+
+\renewcommand{\mkbibbrackets}[1]{\textcolor{blue}{[#1]}}
+\newcommand{\err}[1]{\textcolor{red}{#1}}
+\newcommand{\ext}[1]{\textcolor{blue}{#1}}
+
+
+\title{Percolation and Robustness in Complex Networks: Analysis of the Phase Transition in the Erdős-Rényi-Gilbert Model}
+\author{Giacomo Cicala}
+\date{\today}
+
+\begin{document}
+\maketitle
+\renewcommand{\abstractname}{Abstract}
+
+\section{Introduction}
+The study of complex systems has benefited greatly from the development of \emph{network science}, which makes it possible to describe apparently disparate systems, from metabolic networks in cells to technological infrastructures such as the Internet and social networks, using a common mathematical language.
+In this context, one of the main objectives is to study the spontaneous emergence of macroscopic properties from local interactions. Understanding the mechanisms that ensure global system connectivity and, consequently, its \emph{robustness} against random component failures (\emph{random failures}) is both interesting and useful.
+
+This report analyzes network connectivity and robustness through \emph{percolation theory}, applied to the Erdős-Rényi-Gilbert (ERG) random-graph model $G(N,p)$.
+As discussed by Newman \cite{newman2018networks}, percolation is one of the simplest and most fundamental geometric phase transitions: it describes the abrupt transition from a fragmented state, in which the system consists of small disconnected components, to a connected state dominated by a \emph{giant component} spanning the entire system.
+
+Although real networks often exhibit complex correlations, the Erdős-Rényi-Gilbert model provides a reference ``null model'' analogous to the ideal gas in thermodynamics, making its study highly relevant.
+
+\subsection{Objectives}
+Using the ERG model as an analytical reference system, this work pursues the following objectives:
+
+\begin{itemize}
+    \item \textbf{Theoretical and computational analysis of critical phenomena:} Study of the continuous phase transition leading to the emergence of macroscopic order (the \emph{giant component}). Analytically, the critical threshold $\langle k \rangle_c = 1$ is derived and the asymptotic behavior of the order parameter $S$ and susceptibility $\chi$ is studied. Computationally, universal scaling laws are verified through numerical simulations over graph ensembles, extracting the critical exponents $\beta$ and $\gamma$ through fits.
+
+    \item \textbf{Inverse percolation and robustness:} Theoretical and numerical evaluation of network stability against random failures (\emph{random failures}). Analytically, the critical fraction of removed nodes $f_c = 1 - 1/\langle k \rangle$ required to cause functional collapse is derived. This process is reproduced computationally to obtain percolation thresholds at different initial connectivity levels and verify the theoretical law through fitting.
+\end{itemize}
+
+\section{Elements of Graph Theory}
+Before analyzing the ERG model, it is necessary to introduce some fundamental concepts from graph theory \cite{barabasi2016network}. A graph $G$ consists of a set of nodes and a set of edges connecting pairs of nodes and represents their interactions. The size of a graph is given by the number of nodes $N$, while its connectivity is given by the total number of edges $L$.
+A fundamental property of each node is its degree $k$, the number of edges incident on it.
+For an undirected graph, the total number of edges $L$ can be expressed as:
+\begin{equation}
+    L = \frac{1}{2} \sum_{i=1}^{N} k_i
+\end{equation}
+where $k_i$ is the degree of node $i$. The mean degree $\langle k \rangle$ is given by:
+\begin{equation}
+    \langle k \rangle = \frac{1}{N} \sum_{i=1}^{N} k_i = \frac{2L}{N}
+    \label{eq:mean_degree}
+\end{equation}
+The degree distribution $P(k)$ gives the probability that a node selected randomly from the network has degree $k$. Since $P(k)$ is a probability, it must be normalized:
+\begin{equation}
+    \sum_{k=1}^{\infty} P(k) = 1
+\end{equation}
+For a network with $N$ nodes, the degree distribution is:
+\begin{equation}
+    P(k) = \frac{N_k}{N}
+\end{equation}
+where $N_k$ is the number of nodes with degree $k$.
+\section{The Erdős-Rényi-Gilbert Model}
+The ERG model \cite{newman2018networks}, denoted $G(N,p)$, is a random-graph model in which every pair of $N$ nodes is connected by an edge with probability $p$.
+In this model, the total number of edges $L$ is a random variable following a binomial distribution:
+\begin{equation}
+    P(L) = \binom{\binom{N}{2}}{L} p^L (1-p)^{\binom{N}{2} - L}
+\end{equation}
+with mean
+\begin{equation}
+    \langle L \rangle = p \binom{N}{2}
+\end{equation}
+Consequently, using \cref{eq:mean_degree}, the mean degree $\langle k \rangle$ is
+\begin{equation}
+    \langle k \rangle = \frac{2 \langle L \rangle}{N} = p (N - 1)
+\end{equation}
+The degree distribution $P(k)$ is also binomial:
+\begin{equation}
+    P(k) = \binom{N-1}{k} p^k (1-p)^{N-1-k}
+\end{equation}
+In many cases, we are interested in large networks with finite mean degree $\langle k \rangle$ independent of size $N$. In this limit, $ \langle k \rangle \ll N $, the degree distribution tends to the Poisson distribution:
+\begin{equation}
+    P(k) = \frac{\langle k \rangle^k e^{-\langle k \rangle}}{k!}
+\end{equation}
+
+\section{Percolation Phase Transition}
+\subsection{Emergence of the Giant Component}
+Consider the case $p=0$: there are no edges and the network is completely disconnected. In the opposite limit, $p=1$, every vertex is directly connected to every other vertex, creating a single component spanning the entire network. The size of the largest component is 1 when $p=0$ and $N$ (that is, extensive) when $p=1$.
+
+A natural question is how the transition between these extremes occurs as random graphs are constructed with $p$ gradually increasing from 0 to 1. One might expect the largest component to grow gradually and become extensive only at $p=1$. In fact, its size undergoes an abrupt phase transition from bounded to extensive at a special value of $p$. A network component whose size grows proportionally to $N$ is called a giant component. In the Poisson limit, the size $S$ of the giant component, defined as the fraction of nodes belonging to it, is given by the transcendental equation:
+\begin{equation}
+    S = 1 - e^{-\langle k \rangle S}
+    \label{eq:giant_comp}
+\end{equation}
+and the percolation critical point, at which the giant component emerges, is
+\begin{equation}
+    \langle k \rangle_c = 1
+\end{equation}
+come ricavato in \cref{sec:GC}.
+
+We can distinguish four topological regimes \cite{barabasi2016network} (\cref{fig:regimes}) as a function of the mean degree $\langle k \rangle$:
+\begin{enumerate}
+    \renewcommand{\labelenumi}{\alph{enumi}.}
+    \item \textbf{Subcritical regime ($\langle k \rangle < 1$):} The network consists of numerous finite clusters of bounded size. The largest cluster grows at most as $\log N$, and no giant component exists. The network is fragmented and disconnected.
+
+    \item \textbf{Critical point ($\langle k \rangle = 1$):} The network undergoes a phase transition. The largest cluster grows as $N^{2/3}$, and the topological susceptibility diverges. The network remains fragmented but approaches formation of a giant component.
+
+    \item \textbf{Supercritical regime ($\langle k \rangle > 1$):} A giant component emerges containing a finite fraction $S$ of nodes. The remaining finite clusters are bounded in size. The network is macroscopically connected.
+
+    \item \textbf{Fully connected regime ($\langle k \rangle > \ln N$):} The expected number of isolated nodes is less than 1, and the network is almost surely fully connected.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{regimes.png}
+    \caption{Schematic representation of the four topological regimes as a function of mean degree $\langle k \rangle$. Image adapted from \cite[Chap. 3.6]{barabasi2016network}.}
+    \label{fig:regimes}
+\end{figure}
+
+\subsection{Phase Transition}
+To describe the phase transition, we introduce two fundamental quantities:
+\begin{itemize}
+    \item \textbf{Order parameter $S$:} Defined as the fraction of nodes belonging to the giant component, it distinguishes an ordered phase ($S>0$) from a disordered phase ($S=0$). Percolation theory gives \cite{barabasi2016network,stauffer1994introduction}:
+          \begin{equation}
+              S \sim (\langle k \rangle - \langle k \rangle_c)^\beta \quad\quad \langle k \rangle \to \langle k \rangle_c^+
+              \label{eq:order_parameter}
+          \end{equation}
+          where $\beta>0$ is a critical exponent.
+    \item \textbf{Susceptibility $\chi$:} Defined as the mean size of small clusters $ \langle s \rangle$, it represents the sensitivity of the network to changes in $\langle k \rangle$. Percolation theory gives \cite{barabasi2016network,stauffer1994introduction}:
+          \begin{equation}    \chi \equiv \langle s \rangle \sim |\langle k \rangle - \langle k \rangle_c|^{-\gamma} \quad\quad \langle k \rangle \to \langle k \rangle_c
+              \label{eq:susceptibility}
+          \end{equation}
+          where $\gamma>0$ is a critical exponent. Thus, the mean size of small clusters diverges at the critical point.
+\end{itemize}
+
+As derived in \cref{sec:critical_exponents}, on the right-hand side of the critical point $\langle k \rangle_c=1$, the order parameter $S$ grows linearly, indicating that $\beta=1$. Moreover, the susceptibility $\chi$ diverges at the critical point with critical exponent $\gamma=1$, indicating a continuous (second-order) phase transition in which the mean size of finite clusters grows without bound. This behavior is analogous to susceptibility divergence in thermodynamic systems near a critical point, strengthening the analogy between percolation and statistical-physics phase transitions. The divergence of $\chi$ also reflects the emergence of clusters of all sizes according to a power law and a corresponding growth of fluctuations, universal characteristics of continuous phase transitions.
+
+\section{Inverse Percolation and Robustness}
+One of the most important characteristics of a network is its \textbf{robustness}, that is, its ability to maintain global connectivity despite the removal of nodes or edges. Percolation theory provides a framework for analyzing this property through \emph{inverse percolation}, in which nodes or edges are removed randomly or strategically and the effect on the giant component is studied.
+
+Consider the random removal of a fraction $f$ of nodes. Using the Molloy-Reed criterion \cite{barabasi2016network}:
+\begin{equation}
+    \frac{\langle k^2 \rangle}{\langle k \rangle} > 2
+\end{equation}
+which determines the necessary condition for a giant component to exist in a network with degree distribution $P(k)$, the critical percolation threshold $f_c$ can be derived \cite{barabasi2016network}:
+\begin{equation} \label{eq:critical_threshold}
+    f_c = 1 - \frac{1}{\frac{\langle k^2 \rangle}{\langle k \rangle} - 1}
+\end{equation}
+beyond which the network collapses and loses its giant component. For the ERG model, the degree distribution is Poisson, so the second moment is
+\begin{equation} \label{eq:second_moment}
+    \langle k^2 \rangle = \langle k \rangle^2 + \langle k \rangle
+\end{equation}
+Substituting \eqref{eq:second_moment} into \eqref{eq:critical_threshold} gives the critical threshold:
+\begin{equation}
+    f_c = 1 - \frac{1}{\langle k \rangle}
+\end{equation}
+This result shows that network robustness depends only on the mean degree $\langle k \rangle$: networks with a higher mean degree are more robust to random node removal because the critical threshold $f_c$ is higher. Nevertheless, removing a fraction $f_c<f<1$ of nodes is sufficient to collapse the network, highlighting the intrinsic vulnerability of the ERG model to random failures.
+
+\section{Simulation and Results}
+To verify the theoretical predictions, numerical simulations were conducted in Python using the \emph{igraph} library. The simulation code is available in the corresponding GitHub repository \cite{codice}.
+
+\subsection{Phase Transition}
+For the phase transition, an ensemble of $M=20$ random graphs $G(N,p)$ with $N=10^5$ nodes was generated for several values of $\langle k \rangle\in[0,5]$. For each graph, the giant-component size $S$ (see \cref{fig:S}) and susceptibility $\chi$ (see \cref{fig:chi}) were calculated. For each $\langle k \rangle$, mean values of $S$ and $\chi$ were obtained over the graph ensemble, with uncertainty given by the standard deviation. To perform a quantitative analysis, the simulated data were fitted with the power laws predicted by percolation theory \eqref{eq:order_parameter} \eqref{eq:susceptibility}, extracting the critical exponents $\beta$ and $\gamma$ for comparison with theory.
+
+\begin{figure}[htbp]
+    \centering
+    \makebox[\textwidth][c]{
+        \begin{minipage}{1.2\textwidth} % Allarga la riga al 120%
+
+            \begin{subfigure}[t]{0.49\linewidth}
+                \centering
+                \includegraphics[width=\linewidth]{S.png}
+                \caption{}
+            \end{subfigure}
+            \hfill
+            \begin{subfigure}[t]{0.49\linewidth}
+                \centering
+                \includegraphics[width=\linewidth]{S_fit.png}
+                \caption{.}
+            \end{subfigure}
+
+        \end{minipage}
+    }
+    \caption{Left (a): giant-component size $S$ as a function of $\langle k \rangle$. Right (b): fit in the range $\langle k \rangle\in[1,1.1]$.}
+    \label{fig:S}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \makebox[\textwidth][c]{
+        \begin{minipage}{1.2\textwidth} % Stessa larghezza per coerenza visiva
+
+            \begin{subfigure}[t]{0.49\linewidth}
+                \centering
+                \includegraphics[width=\linewidth]{chi.png}
+                \caption{}
+            \end{subfigure}
+            \hfill
+            \begin{subfigure}[t]{0.49\linewidth}
+                \centering
+                \includegraphics[width=\linewidth]{chi_fit.png}
+                \caption{}
+            \end{subfigure}
+
+        \end{minipage}
+    }
+    \caption{Left (a): susceptibility $\chi$ as a function of $\langle k \rangle$. Right (b): fit in the range $\langle k \rangle\in[0,0.95]\cup[1.05,2]$.}
+    \label{fig:chi}
+\end{figure}
+
+The fit results and corresponding theoretical values are:
+\begin{equation*}
+    \tilde{\chi_\beta}^2 = 4.202919 \quad\quad \beta_{\text{fit}} = 0.865630 \pm 0.038970 \quad\quad \beta_{\text{teo}} = 1
+\end{equation*}
+\begin{equation*}
+    \tilde{\chi_\gamma}^2 = 671.243647 \quad\quad \gamma_{\text{fit}} = 0.996636 \pm 0.000985 \quad\quad \gamma_{\text{teo}} = 1
+\end{equation*}
+Although the simulated data are qualitatively consistent with the theoretical predictions, significant quantitative deviations from the theoretical critical exponents are observed. These discrepancies may be attributed to several factors, including finite-size effects caused by the finite size of the simulated network.
+
+\subsection{Inverse Percolation}
+For inverse percolation, an ensemble of $M=20$ random graphs $G(N,p)$ with $N=10^5$ was generated for several values of $\langle k \rangle\in[2,11]$. For each graph, a fraction $f$ of nodes was removed randomly, and for values of $f\in[0,1]$ the giant-component size $S$ was calculated, normalized by the original giant-component size $S(0)$ and averaged over the ensemble, with uncertainty given by the standard deviation (see \cref{fig:percolation}). For each $\langle k \rangle$, the critical threshold $f_c$ was estimated by a linear fit near the collapse point and extracting the $x$-intercept. The resulting values are shown in \cref{fig:fc}, where they were fitted with the theoretical curve
+\begin{equation}
+    f_c = 1 - \frac{\alpha}{\langle k \rangle}
+\end{equation}
+where $\alpha$ is a fitting parameter used to test consistency with theory. The fit result and corresponding theoretical value are:
+\begin{equation*}
+    \tilde{\chi_\alpha}^2 = 38.2656 \quad\quad \alpha_{\text{fit}} = 0.975884 \pm 0.001246 \quad\quad \alpha_{\text{teo}} = 1
+\end{equation*}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{inverse_percolation.png}
+    \caption{Relative giant-component size $S(f)/S(0)$ as a function of removed-node fraction $f$ for several values of $\langle k \rangle$.}
+    \label{fig:percolation}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{threshold.png}
+    \caption{Critical percolation threshold $f_c$ as a function of $\langle k \rangle$, with fit and theoretical curve.}
+    \label{fig:fc}
+\end{figure}
+
+As in the previous case, the simulated data are qualitatively consistent with theory, but quantitative deviations from the theoretical value of $\alpha$ remain. The large $\tilde{\chi}^2$ is plausibly caused by small statistical uncertainties and systematic deviations of $f_c$ for $\langle k \rangle>6$, associated with finite-size effects.
+
+\section{Conclusions}
+In this report, the percolation phase transition and structural robustness of the ERG random-network model were analyzed.
+
+The theoretical analysis identified the critical threshold $\langle k \rangle_c=1$ for emergence of the giant component and derived the mean-field critical exponents $\beta=1$ and $\gamma=1$. Numerical simulations over graph \emph{ensembles} ($N=10^5$, $M=20$) partially confirmed these predictions: asymptotic fits for the order parameter $S$ and susceptibility $\chi$ yielded $\beta_{\text{fit}}=0.865630\pm0.038970$ and $\gamma_{\text{fit}}=0.996636\pm0.000985$. The quantitative discrepancies, reflected in the large $\tilde{\chi}^2$ values, can be explained by finite-size effects, which round the critical singularity because the network is finite.
+
+Finally, the inverse-percolation study confirmed the functional dependence of the critical threshold on mean degree. The fit yielded $\alpha_{\text{fit}}=0.975884\pm0.001246$, approximately validating the theoretical law $f_c=1-1/\langle k \rangle$. This result quantifies network stability, showing that the robustness of Poisson networks depends exclusively on mean connectivity $\langle k \rangle$ and confirming their high vulnerability to random failures.
+
+\appendix
+\section{Appendices}
+\subsection{Giant Component}\label{sec:GC}
+Let $u$ be the fraction of nodes that do not belong to the giant component (GC), and $S$ the fraction that do belong to it. The relation is:
+\begin{equation}
+    u = 1 - S
+\end{equation}
+Node $i$ does not belong to the GC if, for every other node $j$, either no edge exists ($1-p$), or an edge exists but $j$ is not in the GC ($pu$). The total probability for a single node $j$ is
+$1 - p + pu$.
+Considering all $N-1$ possible neighbors, the probability that $i$ is not connected to the GC is:
+\begin{equation}
+    u = (1 - p + pu)^{N-1}
+\end{equation}
+Substituting the connection probability $p=\frac{\langle k \rangle}{N-1}$, taking logarithms, and using $\ln(1+x)\approx x$ for $x\ll1$, we obtain:
+\begin{equation}
+    \ln u = -\langle k \rangle (1-u)
+\end{equation}
+Exponentiating both sides gives a transcendental equation for $u$:
+\begin{equation}
+    u = e^{-\langle k \rangle (1-u)}
+\end{equation}
+Substituting $u=1-S$ gives the final equation for GC size:
+\begin{equation}
+    S = 1 - e^{-\langle k \rangle S}
+\end{equation}
+To find the critical point, we determine when the derivative of the right-hand side with respect to $S$, evaluated at $S=0$, exceeds the slope of the line $y=S$, which is 1:
+\begin{equation}
+    \left. \frac{d}{dS} (1 - e^{-\langle k \rangle S}) \right|_{S=0} = 1
+\end{equation}
+\begin{equation}
+    \left. \langle k \rangle e^{-\langle k \rangle S} \right|_{S=0} = 1 \quad
+\end{equation}
+The phase transition therefore occurs at:
+\begin{equation}
+    \langle k \rangle_c = 1
+\end{equation}
+
+\subsection{Critical Exponents} \label{sec:critical_exponents}
+For the order parameter, using \eqref{eq:giant_comp} we expand the exponential to second order around $\langle k \rangle_c=1$ and obtain:
+\begin{equation}
+    S \approx 2(\langle k \rangle - 1)
+    \label{eq:S_approx}
+\end{equation}
+Near the critical point, the order parameter therefore grows linearly with $\langle k \rangle-1$, indicating that the critical exponent is $\beta=1$:
+\begin{equation}
+    S \sim (\langle k \rangle - 1)^1 \quad\quad \langle k \rangle \to 1^+
+\end{equation}
+For the susceptibility, the mean size of small components $ \langle s \rangle$ is given by \cite{newman2018networks}:
+\begin{equation}
+    \chi \equiv \langle s \rangle = \frac{1}{1 - \langle k \rangle + \langle k \rangle S}
+    \label{eq:susceptibility_final}
+\end{equation}
+In the subcritical regime ($\langle k \rangle<1$), $S=0$, so:
+\begin{equation}
+    \chi = (1- \langle k \rangle)^{-1} \quad\quad \langle k \rangle < 1
+\end{equation}
+In the supercritical regime ($\langle k \rangle>1$), substituting \eqref{eq:S_approx} into \eqref{eq:susceptibility_final} gives:
+\begin{equation}
+    \chi = \frac{1}{1 - \langle k \rangle + 2(\langle k \rangle^2 - \langle k \rangle)} \quad\quad  \langle k \rangle \to 1^+
+\end{equation}
+Writing $\langle k \rangle=1+\epsilon$ with $\epsilon\to0^+$ and retaining only the linear term in $\epsilon$, we obtain:
+\begin{equation}
+    \chi \approx \frac{1}{- \epsilon + 2\epsilon} = \frac{1}{\epsilon} = ( \langle k \rangle - 1)^{-1} \quad\quad  \langle k \rangle \to 1^+
+\end{equation}
+Therefore, the susceptibility diverges at the critical point with critical exponent $\gamma=1$:
+\begin{equation}
+    \chi \sim |\langle k \rangle - 1|^{-1} \quad\quad \langle k \rangle \to 1
+\end{equation}
+
+
+
+\subsection{Molloy-Reed Criterion}\label{sec:molloy_reed}
+The objective of this section is to derive the Molloy-Reed criterion, which gives the percolation threshold for an arbitrary network \cite{barabasi2016network}. For a giant component to exist, every node belonging to it must be connected, on average, to at least two other nodes. Consequently, the mean degree $k_i$ of a node $i$ selected randomly inside the giant component must be at least 2.
+
+Let $P(k_i \mid i \leftrightarrow j)$ denote the conditional probability that a network node has degree $k_i$, given that it is connected to node $j$ in the giant component. This conditional probability gives the expected degree of node $i$:
+\begin{equation}
+    \langle k_i \mid i \leftrightarrow j \rangle = \sum_{k_i} k_i P(k_i \mid i \leftrightarrow j) = 2
+    \label{eq:cond_degree}
+\end{equation}
+In other words, $\langle k_i \mid i \leftrightarrow j \rangle$ must equal or exceed 2, which is the condition for node $i$ to remain part of the expanding giant component: one edge to reach it and at least one edge to continue the chain.
+
+We rewrite the probability in the sum using Bayes' theorem:
+\begin{equation}
+    P(k_i \mid i \leftrightarrow j) = \frac{P(i \leftrightarrow j \mid k_i) P(k_i)}{P(i \leftrightarrow j)}
+\end{equation}
+For a network with degree distribution $P(k)$ and no degree correlations, the connection probabilities are:
+\begin{equation}
+    P(i \leftrightarrow j) = \frac{2L}{N(N-1)} = \frac{\langle k \rangle}{N-1}, \quad\quad P(i \leftrightarrow j \mid k_i) = \frac{k_i}{N-1}
+\end{equation}
+These expressions reflect that we may choose among $N-1$ nodes, each with probability $1/(N-1)$, and attempt this $k_i$ times. Substituting into the expected-degree equation \eqref{eq:cond_degree}, we obtain:
+\begin{align}
+    \sum_{k_i} k_i P(k_i \mid i \leftrightarrow j) &= \sum_{k_i} k_i \frac{P(i \leftrightarrow j \mid k_i) P(k_i)}{P(i \leftrightarrow j)} \nonumber \\
+    &= \sum_{k_i} k_i \frac{k_i P(k_i)}{\langle k \rangle} \nonumber \\
+    &= \frac{1}{\langle k \rangle} \sum_{k_i} k_i^2 P(k_i) = \frac{\langle k^2 \rangle}{\langle k \rangle}
+\end{align}
+Requiring this expected value to be strictly greater than 2 gives the Molloy-Reed criterion:
+\begin{equation}
+    \frac{\langle k^2 \rangle}{\langle k \rangle} > 2
+\end{equation}
+
+\subsection{Critical Percolation Threshold}\label{sec:critical_threshold_appendix}
+We now study network robustness against random removal of a fraction $f$ of nodes \cite{barabasi2016network}. The remaining nodes constitute a fraction $p=1-f$ of the original network.
+
+To understand how the degree-distribution moments change, consider a node that had degree $k$ in the intact network.
+Each neighbor has probability $p=1-f$ of surviving. Thus, the probability that a node of degree $k$ has degree $k'$ after random removal is binomial, with $k$ trials and success probability $1-f$:
+\begin{equation}
+    P(k' \mid k) = \binom{k}{k'} f^{k-k'} (1-f)^{k'}
+\end{equation}
+
+For a binomial distribution, the mean is $np$ and the variance is $np(1-p)$. Here $n=k$ and $p=1-f$. Therefore, for a node starting with degree $k$:
+\begin{itemize}
+    \item $\langle k' \mid k \rangle$: $k(1-f)$
+    \item $\text{Var}(k' \mid k)$: $k(1-f)f$
+\end{itemize}
+Using $\sigma^2=\langle x^2\rangle-\langle x\rangle^2$, we calculate the second moment conditional on random removal:
+\begin{equation}
+    \langle k'^2 \mid k \rangle = \text{Var}(k' \mid k)+\langle k' \mid k \rangle^2 = k(1-f)f+k^2(1-f)^2
+\end{equation}
+
+To obtain macroscopic quantities for the damaged network, we average these results over all possible initial degrees $k$, weighted by the original distribution $P(k)$.
+
+For the new mean degree $\langle k' \rangle$:
+\begin{equation}
+    \langle k' \rangle = \sum_k P(k)[k(1-f)] = (1-f)\sum_k kP(k)
+\end{equation}
+Since $\sum_k kP(k)=\langle k\rangle$, we obtain:
+\begin{equation}
+    \langle k' \rangle=(1-f)\langle k\rangle
+    \label{eq:k_prime}
+\end{equation}
+Applying the same procedure to the second moment:
+\begin{align}
+    \langle k'^2 \rangle &= \sum_k P(k)[k(1-f)f+k^2(1-f)^2] \nonumber \\
+    &= f(1-f)\sum_k kP(k)+(1-f)^2\sum_k k^2P(k)
+\end{align}
+Recognizing the moments of the original distribution gives:
+\begin{equation}
+    \langle k'^2 \rangle=f(1-f)\langle k\rangle+(1-f)^2\langle k^2\rangle
+    \label{eq:k2_prime}
+\end{equation}
+
+To calculate the critical threshold $f_c$ at which the giant component collapses, apply the Molloy-Reed criterion to the damaged network:
+\begin{equation}
+    \frac{\langle k'^2 \rangle}{\langle k' \rangle}=2
+\end{equation}
+Substituting \eqref{eq:k_prime} and \eqref{eq:k2_prime} and solving for $f_c$ gives:
+\begin{equation}
+    f_c=1-\frac{1}{\frac{\langle k^2\rangle}{\langle k\rangle}-1}
+    \label{eq:fc_general}
+\end{equation}
+
+
+\printbibliography[heading=bibintoc, title={Bibliography}]
+
+\end{document}

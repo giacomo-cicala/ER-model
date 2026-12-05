@@ -1,0 +1,195 @@
+\documentclass[english]{beamer}
+\usetheme{CambridgeUS}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[circle]
+\setbeamertemplate{itemize subitem}[square]
+\definecolor{cambridgeusred}{RGB}{163,0,0}
+\setbeamercolor{structure}{fg=cambridgeusred}
+
+\usepackage[english]{babel}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\graphicspath{{./images/}}
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\title[Percolation and Robustness]{Percolation and robustness in complex networks:\\ \large analysis of the phase transition in the Erdős-Rényi-Gilbert model}
+\author{Giacomo Cicala}
+\institute[]{Bachelor's Degree in Physics}
+\date{\today}
+
+\begin{document}
+
+{
+\setbeamertemplate{footline}{} %empty footline for title
+\maketitle
+}
+\setbeamertemplate{footline}[cambridgeus]
+
+% SLIDE 1: INTRODUCTION AND OBJECTIVES
+\begin{frame}{Introduction and Objectives}
+    \begin{itemize}
+        \item \textbf{Context:} The study of complex systems through \emph{network science} makes it possible to understand the emergence of macroscopic properties from local interactions.
+        \item \textbf{Topic:} Study of network connectivity and robustness through \emph{percolation} theory applied to the Erdős-Rényi-Gilbert (ERG) ``null'' model.
+        \item \textbf{Objectives:}
+              \begin{itemize}
+                  \item Theoretical and computational analysis of \textbf{critical phenomena} (emergence of the \emph{giant component}).
+                  \item Evaluation of \textbf{robustness} under random failures (\emph{inverse percolation}).
+                  \item Comparison of numerical simulations with theory.
+              \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% SLIDE 2: ERG MODEL
+\begin{frame}{The Erdős-Rényi-Gilbert Model}
+    The ERG model $G(N,p)$ describes a graph with $N$ nodes in which each pair is connected by an edge with probability $p$.
+
+    \vspace{0.5cm}
+    \textbf{Fundamental properties:}
+    \begin{itemize}
+        \item Mean degree: $\langle k \rangle = \frac{2L}{N} = p(N-1)$
+        \item In the large-network limit ($N \to \infty$) with finite $\langle k \rangle$, the degree distribution tends toward a \textbf{Poisson distribution}:
+              \begin{equation*}
+                  P(k) = \frac{\langle k \rangle^k e^{-\langle k \rangle}}{k!}
+              \end{equation*}
+    \end{itemize}
+    This uncorrelated model serves as a baseline reference.
+\end{frame}
+
+% SLIDE 3: PHASE TRANSITION AND GIANT COMPONENT
+\begin{frame}{Phase Transition and Giant Component}
+    As the probability $p$ (and therefore $\langle k \rangle$) increases, the network abruptly changes from a fragmented state to a globally connected state.
+
+    \vspace{0.3cm}
+    The \textbf{Giant Component (GC)} is a connected component whose size is extensive (proportional to $N$). The fraction $S$ of nodes belonging to it obeys the transcendental equation:
+    \begin{equation*}
+        S = 1 - e^{-\langle k \rangle S}
+    \end{equation*}
+
+    \vspace{0.3cm}
+    Solving this equation identifies the \textbf{critical threshold} at which macroscopic order emerges:
+    \begin{equation*}
+        \langle k \rangle_c = 1
+    \end{equation*}
+\end{frame}
+
+% SLIDE 4: CRITICAL EXPONENTS AND SUSCEPTIBILITY
+\begin{frame}{Order Parameter and Susceptibility}
+    The continuous phase transition is characterized by power laws:
+
+    \begin{itemize}
+        \item \textbf{Order parameter ($S$):}
+              \begin{equation*}
+                  S \sim (\langle k \rangle - \langle k \rangle_c)^\beta \quad\quad \langle k \rangle \to \langle k \rangle_c^+
+              \end{equation*}
+              Expanding $S = 1 - e^{-\langle k \rangle S}$ in a Taylor series gives the theoretical value $\beta = 1$.
+
+        \item \textbf{Susceptibility ($\chi$):} Mean size of finite clusters.
+              \begin{equation*}
+                  \chi \sim |\langle k \rangle - \langle k \rangle_c|^{-\gamma} \quad\quad \langle k \rangle \to \langle k \rangle_c
+              \end{equation*}
+              It diverges at the critical point, indicating macroscopic fluctuations. The theoretical value is $\gamma = 1$.
+    \end{itemize}
+\end{frame}
+
+% SLIDE 5: ROBUSTNESS AND INVERSE PERCOLATION
+\begin{frame}{Inverse Percolation and Robustness}
+    What happens if we randomly remove a fraction $f$ of nodes (\emph{random failures})?
+
+    \vspace{0.3cm}
+    Applying the \textbf{Molloy-Reed criterion} to the giant component:
+    \begin{equation*}
+        \frac{\langle k^2 \rangle}{\langle k \rangle} > 2
+    \end{equation*}
+    Since $\langle k^2 \rangle = \langle k \rangle^2 + \langle k \rangle$ for a Poisson distribution, the critical fragmentation threshold $f_c$ is:
+    \begin{equation*}
+        f_c = 1 - \frac{1}{\langle k \rangle}
+    \end{equation*}
+    \vspace{0.2cm}
+    \textbf{Consequence:} The robustness of ERG networks depends only on the mean connectivity $\langle k \rangle$. These networks are intrinsically \textbf{vulnerable} to random failures.
+\end{frame}
+
+% SLIDE 6: SIMULATION 1
+\begin{frame}{Simulations: Phase Transition}
+    \textbf{Setup:} Ensemble of $M=20$ graphs with $N=10^5$ nodes in Python (\texttt{igraph}).
+
+    \vspace{0.3cm}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \centering
+            % Replace with the corresponding \includegraphics command
+            \includegraphics[width=1\linewidth, height=4cm]{S_fit.png}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=1\linewidth, height=4cm]{chi_fit.png}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \textbf{Fit Results:}
+    \begin{itemize}
+        \item $\beta_{\text{fit}} = 0.865630 \pm 0.038970  \quad\quad\quad \tilde{\chi_\beta}^2 = 4.202919 $  \hfill (Theoretical: $\beta = 1$)
+        \item $\gamma_{\text{fit}} = 0.996636 \pm 0.000985  \quad\quad\quad \tilde{\chi_\gamma}^2 = 671.243647 $ \hfill (Theoretical: $\gamma = 1$)
+    \end{itemize}
+    Good qualitative agreement, but a strong quantitative deviation in the $\tilde{\chi}^2$ test.
+\end{frame}
+
+% SLIDE 7: SIMULATION 2
+\begin{frame}{Simulations: Inverse Percolation}
+    Progressive random removal of nodes (\emph{f}) used to extract the measured fragmentation threshold as $\langle k \rangle$ varies.
+
+    \vspace{0.3cm}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=1\linewidth, height=4cm]{inverse_percolation.png}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=1\linewidth, height=4cm]{threshold.png}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \textbf{Theoretical Fit:} $f_c = 1 - \frac{\alpha}{\langle k \rangle}$
+    \begin{itemize}
+        \item $\alpha_{\text{fit}} = 0.975884 \pm 0.001246 \quad\quad\quad \tilde{\chi_\alpha}^2 = 38.2656$ \hfill (Theoretical: $\alpha = 1$)
+    \end{itemize}
+\end{frame}
+
+% SLIDE 8: FINITE SIZE SCALING
+\begin{frame}{Discussion: Finite-Size Effects}
+    \textbf{How can we explain the large $\tilde{\chi}^2$ values and parameter deviations?}
+
+    \vspace{0.5cm}
+    These are not failures of the model but \textbf{finite-size effects}:
+    \begin{itemize}
+        \item The simulated networks have finite size ($N=10^5$).
+        \item The theoretically sharp transition is rounded, smoothing the divergences (cusp for $S$ and asymptotes for $\chi$).
+        \item In inverse percolation, the distortion is stronger at high $\langle k \rangle$, causing a partial experimental overestimate of $f_c$ relative to the theoretical asymptote and a slight deviation of $\alpha_{\text{fit}}$ from unity.
+    \end{itemize}
+\end{frame}
+
+% SLIDE 9: CONCLUSIONS
+\begin{frame}{Conclusions}
+    \begin{itemize}
+        \item Percolation theory accurately describes the transition from a fragmented phase to a macroscopically connected phase in the ERG model, with critical threshold $\langle k \rangle_c = 1$.
+        \item Numerical simulations confirm the theoretical predictions, validating the critical exponents and the fragmentation-threshold behavior.
+        \item The experimental deviations can be justified mathematically through \textbf{finite-size effects}.
+        \item It is shown quantitatively that tolerance to \emph{random failures} in uncorrelated networks depends only on mean connectivity, making them \textbf{weakly robust} and \textbf{highly vulnerable} to this type of attack.
+    \end{itemize}
+\end{frame}
+
+% SLIDE 10: END
+\begin{frame}[b]{End - Additional Material}
+    \Large\centerline{Thank you for your attention.}
+
+    \vspace{8em}
+
+    \small
+    The complete report, extracted data, and Python analysis scripts are available in the project's public GitHub repository:
+
+    \url{https://github.com/giacomo-cicala/ER-model}
+\end{frame}
+
+\end{document}

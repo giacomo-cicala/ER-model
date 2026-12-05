@@ -1,0 +1,43 @@
+name: Build and release report
+on:
+  push:
+    paths:
+      - 'report/**'
+      - 'presentation/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_and_upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compile LaTeX report
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory : report
+          root_file: report.tex
+          latexmk_use_lualatex: true
+
+      - name: Compile LaTeX presentation
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory : presentation
+          root_file: presentation.tex
+          latexmk_use_lualatex: true
+
+      - name: Get timestamp
+        run: echo "TIMESTAMP=$(date +'%Y-%m-%d %T')" >> $GITHUB_ENV
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Draft ${{ env.TIMESTAMP }}
+          files: |
+            report/report.pdf
+            presentation/presentation.pdf
+          draft: true

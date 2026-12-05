@@ -3,4 +3,8 @@
 *.fls
 *.log
 *.fdb_latexmk
-relazione/build
+report/build
+build/
+__pycache__/
+*.pyc
+.venv/
