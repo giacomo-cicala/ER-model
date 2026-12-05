@@ -23,8 +23,7 @@ ER-model/
 ├── requirements.txt
 ├── Makefile
 ├── report/
-│   ├── report.tex            # Main English report
-│   ├── report_long.tex       # Extended report version
+│   ├── report.tex            # Complete English report, including extended appendices
 │   ├── bibliography.bib
 │   └── images/               # Figures referenced by the report
 ├── presentation/

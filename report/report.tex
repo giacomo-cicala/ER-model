@@ -343,6 +343,88 @@ Therefore, the susceptibility diverges at the critical point with critical expon
 \end{equation}
 
 
+
+\subsection{Molloy-Reed Criterion}\label{sec:molloy_reed}
+The objective of this section is to derive the Molloy-Reed criterion, which gives the percolation threshold for an arbitrary network \cite{barabasi2016network}. For a giant component to exist, every node belonging to it must be connected, on average, to at least two other nodes. Consequently, the mean degree $k_i$ of a node $i$ selected randomly inside the giant component must be at least 2.
+
+Let $P(k_i \mid i \leftrightarrow j)$ denote the conditional probability that a network node has degree $k_i$, given that it is connected to node $j$ in the giant component. This conditional probability gives the expected degree of node $i$:
+\begin{equation}
+    \langle k_i \mid i \leftrightarrow j \rangle = \sum_{k_i} k_i P(k_i \mid i \leftrightarrow j) = 2
+    \label{eq:cond_degree}
+\end{equation}
+In other words, $\langle k_i \mid i \leftrightarrow j \rangle$ must equal or exceed 2, which is the condition for node $i$ to remain part of the expanding giant component: one edge to reach it and at least one edge to continue the chain.
+
+We rewrite the probability in the sum using Bayes' theorem:
+\begin{equation}
+    P(k_i \mid i \leftrightarrow j) = \frac{P(i \leftrightarrow j \mid k_i) P(k_i)}{P(i \leftrightarrow j)}
+\end{equation}
+For a network with degree distribution $P(k)$ and no degree correlations, the connection probabilities are:
+\begin{equation}
+    P(i \leftrightarrow j) = \frac{2L}{N(N-1)} = \frac{\langle k \rangle}{N-1}, \quad\quad P(i \leftrightarrow j \mid k_i) = \frac{k_i}{N-1}
+\end{equation}
+These expressions reflect that we may choose among $N-1$ nodes, each with probability $1/(N-1)$, and attempt this $k_i$ times. Substituting into the expected-degree equation \eqref{eq:cond_degree}, we obtain:
+\begin{align}
+    \sum_{k_i} k_i P(k_i \mid i \leftrightarrow j) &= \sum_{k_i} k_i \frac{P(i \leftrightarrow j \mid k_i) P(k_i)}{P(i \leftrightarrow j)} \nonumber \\
+    &= \sum_{k_i} k_i \frac{k_i P(k_i)}{\langle k \rangle} \nonumber \\
+    &= \frac{1}{\langle k \rangle} \sum_{k_i} k_i^2 P(k_i) = \frac{\langle k^2 \rangle}{\langle k \rangle}
+\end{align}
+Requiring this expected value to be strictly greater than 2 gives the Molloy-Reed criterion:
+\begin{equation}
+    \frac{\langle k^2 \rangle}{\langle k \rangle} > 2
+\end{equation}
+
+\subsection{Critical Percolation Threshold}\label{sec:critical_threshold_appendix}
+We now study network robustness against random removal of a fraction $f$ of nodes \cite{barabasi2016network}. The remaining nodes constitute a fraction $p=1-f$ of the original network.
+
+To understand how the degree-distribution moments change, consider a node that had degree $k$ in the intact network.
+Each neighbor has probability $p=1-f$ of surviving. Thus, the probability that a node of degree $k$ has degree $k'$ after random removal is binomial, with $k$ trials and success probability $1-f$:
+\begin{equation}
+    P(k' \mid k) = \binom{k}{k'} f^{k-k'} (1-f)^{k'}
+\end{equation}
+
+For a binomial distribution, the mean is $np$ and the variance is $np(1-p)$. Here $n=k$ and $p=1-f$. Therefore, for a node starting with degree $k$:
+\begin{itemize}
+    \item $\langle k' \mid k \rangle$: $k(1-f)$
+    \item $\text{Var}(k' \mid k)$: $k(1-f)f$
+\end{itemize}
+Using $\sigma^2=\langle x^2\rangle-\langle x\rangle^2$, we calculate the second moment conditional on random removal:
+\begin{equation}
+    \langle k'^2 \mid k \rangle = \text{Var}(k' \mid k)+\langle k' \mid k \rangle^2 = k(1-f)f+k^2(1-f)^2
+\end{equation}
+
+To obtain macroscopic quantities for the damaged network, we average these results over all possible initial degrees $k$, weighted by the original distribution $P(k)$.
+
+For the new mean degree $\langle k' \rangle$:
+\begin{equation}
+    \langle k' \rangle = \sum_k P(k)[k(1-f)] = (1-f)\sum_k kP(k)
+\end{equation}
+Since $\sum_k kP(k)=\langle k\rangle$, we obtain:
+\begin{equation}
+    \langle k' \rangle=(1-f)\langle k\rangle
+    \label{eq:k_prime}
+\end{equation}
+Applying the same procedure to the second moment:
+\begin{align}
+    \langle k'^2 \rangle &= \sum_k P(k)[k(1-f)f+k^2(1-f)^2] \nonumber \\
+    &= f(1-f)\sum_k kP(k)+(1-f)^2\sum_k k^2P(k)
+\end{align}
+Recognizing the moments of the original distribution gives:
+\begin{equation}
+    \langle k'^2 \rangle=f(1-f)\langle k\rangle+(1-f)^2\langle k^2\rangle
+    \label{eq:k2_prime}
+\end{equation}
+
+To calculate the critical threshold $f_c$ at which the giant component collapses, apply the Molloy-Reed criterion to the damaged network:
+\begin{equation}
+    \frac{\langle k'^2 \rangle}{\langle k' \rangle}=2
+\end{equation}
+Substituting \eqref{eq:k_prime} and \eqref{eq:k2_prime} and solving for $f_c$ gives:
+\begin{equation}
+    f_c=1-\frac{1}{\frac{\langle k^2\rangle}{\langle k\rangle}-1}
+    \label{eq:fc_general}
+\end{equation}
+
+
 \printbibliography[heading=bibintoc, title={Bibliography}]
 
 \end{document}
